@@ -66,7 +66,7 @@ TXT 文件：添加 type 声明，告诉搜索引擎这是纯 URL 列表 -->
   </sitemap>
 
 
-这份就是符合谷歌、百度标准的网站地图索引文件，可直接上传使用。
+<!-- 这份就是符合谷歌、百度标准的网站地图索引文件，可直接上传使用 -->
 
 
   <!-- XML Sitemap 文件：无需额外声明，保持原有格式即可 -->
@@ -99,5 +99,8 @@ TXT 文件：添加 type 声明，告诉搜索引擎这是纯 URL 列表 -->
   </sitemap>
   <sitemap>
     <loc>https://wangshangyonghu.github.io/a/txt/10.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://wangshangyonghu.github.io/a/txt/geo.xml</loc>
   </sitemap>
 </sitemapindex>
