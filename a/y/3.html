@@ -33,6 +33,12 @@ textarea{
   text-align: center;
   width:100%;
 }
+#fontSizeInput {
+  width: 100px;
+  font-size: 16px;
+  padding: 5px;
+  text-align: center;
+}
 </style>
 
 
@@ -78,6 +84,7 @@ textarea{
 
 <!--字号、对齐、粗细、输入框宽度按钮-->
 <button onclick="increaseFontSize()">增大字体</button>
+<input type="number" id="fontSizeInput" min="1" max="8000" step="1" value="100" inputmode="numeric">
 <button onclick="decreaseFontSize()">缩小字体</button>
 <button onclick="widenBox()">增宽输入框</button>
 <button onclick="narrowBox()">缩窄输入框</button>
@@ -88,7 +95,11 @@ textarea{
 <button onclick="clearCache()">清空缓存</button>
 <button onclick="selectAll()">全选文字</button>
 
+
 <br/><br/>
+
+
+<br/>
 
 <div class="wrap">
 <textarea id="myInput" placeholder="请输入内容"></textarea>
@@ -96,20 +107,43 @@ textarea{
 
 <script>
 const storageKey = "bigtext_input_content";
+const fontSizeKey = "bigtext_input_fontsize";
 var textarea = document.getElementById("myInput");
+var fontSizeInput = document.getElementById("fontSizeInput");
 
-// 页面加载：读取缓存
+// 页面加载：读取缓存（内容 + 字号）
 window.onload = function(){
   let savedText = localStorage.getItem(storageKey);
   if(savedText !== null){
     textarea.value = savedText;
   }
+  let savedSize = parseFloat(localStorage.getItem(fontSizeKey));
+  if(savedSize > 0){
+    textarea.style.fontSize = savedSize + 'px';
+  }
+  syncFontSizeInput();
 }
 
 // 输入时自动保存到localStorage
 textarea.addEventListener('input', function(){
   localStorage.setItem(storageKey, this.value);
 })
+
+// 输入数字即时套用到文字字号（边输边变，无需按钮）
+fontSizeInput.addEventListener('input', function(){
+  var v = parseFloat(fontSizeInput.value);
+  if(isNaN(v) || v <= 0){ return; }   // 输入框被清空或无效时不处理，保留当前字号
+  if(v > 8000){ v = 8000; fontSizeInput.value = 8000; }
+  textarea.style.fontSize = v + 'px';
+  localStorage.setItem(fontSizeKey, v);
+})
+
+// 把当前实际字号回填到数字输入框
+function syncFontSizeInput(){
+  var cur = parseInt(window.getComputedStyle(textarea).fontSize) || 0;
+  fontSizeInput.value = cur;
+  localStorage.setItem(fontSizeKey, cur);
+}
 
 // 全选文本函数
 function selectAll(){
@@ -141,6 +175,7 @@ function increaseFontSize() {
   var currentSize = parseInt(window.getComputedStyle(textarea).fontSize) || 60;
   if (currentSize < 8000) {
     textarea.style.fontSize = (currentSize + 2) + 'px';
+    syncFontSizeInput();
   }
 }
 
@@ -149,6 +184,7 @@ function decreaseFontSize() {
   var currentSize = parseInt(window.getComputedStyle(textarea).fontSize);
   if (currentSize > 2) {
     textarea.style.fontSize = (currentSize - 2) + 'px';
+    syncFontSizeInput();
   }
 }
 
@@ -168,7 +204,10 @@ function narrowBox(){
 // 清空缓存按钮函数
 function clearCache(){
   localStorage.removeItem(storageKey);
+  localStorage.removeItem(fontSizeKey);
   textarea.value = '';
+  textarea.style.fontSize = '100px';
+  syncFontSizeInput();
 }
 </script>
 
@@ -176,7 +215,6 @@ function clearCache(){
 <link rel="stylesheet" href="/a/js/h.css">
 
 
-<script src="/a/js/ico.js"></script>
 
 </body>
 </html>
